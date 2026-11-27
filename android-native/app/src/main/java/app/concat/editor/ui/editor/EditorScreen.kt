@@ -121,7 +121,8 @@ private class Tool(val icon: ImageVector, val label: String, val enabled: Boolea
  * The editor: a top bar, the preview (at most about 42% of
  * the height: the timeline is the product), the transport, the timeline,
  * and a scrollable toolbar whose tools open their options in a panel
- * above it. [startTool] opens a panel at once ("captions", "speech").
+ * above it. [startTool] opens a panel at once ("captions", "speech", "text",
+ * "stickers", "voiceover", "background").
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -156,6 +157,10 @@ fun EditorScreen(path: String, session: Int, onClosed: () -> Unit, startTool: St
             when (startTool) {
                 "captions" -> Panel.Captions
                 "speech" -> Panel.Speech
+                "text" -> Panel.TextNew
+                "stickers" -> Panel.Stickers
+                "voiceover" -> Panel.Voiceover
+                "background" -> Panel.Background
                 else -> null
             },
         )

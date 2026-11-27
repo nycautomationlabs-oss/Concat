@@ -1,0 +1,43 @@
+name: Home screen preview APK
+
+# A quick check of the Android app's Kotlin (about 5 minutes): builds
+# android-native without the Rust engine, so the app runs on the in-memory
+# FakeEngineBridge. Good for trying the new home screen on a phone right
+# away. The full APK, with the engine, comes from "Build for phones"
+# (mobile.yml, artifact Concat-android-arm64) on the same push.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "android-native/**"
+      - ".github/workflows/home-preview.yml"
+
+jobs:
+  preview:
+    name: Preview APK (no engine)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Java 17
+        run: echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+      - name: Gradle's downloads (cached)
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-preview-${{ runner.os }}-${{ hashFiles('android-native/**/*.gradle.kts', 'android-native/gradle/**', 'android-native/gradle.properties') }}
+          restore-keys: gradle-preview-${{ runner.os }}-
+      - name: Build the debug APK
+        run: |
+          cd android-native
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:assembleDebug
+          ls -l app/build/outputs/apk/debug/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Concat-home-preview-debug
+          path: android-native/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
